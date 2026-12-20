@@ -1,0 +1,142 @@
+{
+  "camera_id": "lot-cam-01",
+  "camera_name": "Parking Lot - Gate Camera",
+  "source": "samples/person-bicycle-car-detection.mp4",
+  "version": "1.0.0",
+  "frames": 647,
+  "duration_s": 53.92,
+  "resolution": [
+    768,
+    432
+  ],
+  "video_fps": 12.0,
+  "processing_fps": 11.17,
+  "realtime_factor": 0.93,
+  "provider": "CPUExecutionProvider",
+  "unique_objects": {
+    "bicycle": 2,
+    "car": 2,
+    "person": 2
+  },
+  "lines": [
+    {
+      "id": "gate",
+      "name": "Gate line",
+      "total": 3,
+      "counts": {
+        "entering": {
+          "person": 1,
+          "car": 2
+        },
+        "leaving": {}
+      },
+      "timeline": [
+        [
+          4.666666666666667,
+          "entering",
+          "person"
+        ],
+        [
+          17.5,
+          "entering",
+          "car"
+        ],
+        [
+          46.666666666666664,
+          "entering",
+          "car"
+        ]
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "bays",
+      "name": "Parking bays",
+      "kind": "monitor",
+      "visitors": 3,
+      "max_occupancy": 1,
+      "avg_occupancy": 0.13,
+      "avg_dwell_s": 2.1,
+      "congestion_timeline": [
+        [
+          0.0,
+          "free"
+        ]
+      ]
+    },
+    {
+      "id": "exit-lane",
+      "name": "One-way exit lane",
+      "kind": "monitor",
+      "visitors": 2,
+      "max_occupancy": 1,
+      "avg_occupancy": 0.14,
+      "avg_dwell_s": 3.5,
+      "congestion_timeline": null
+    },
+    {
+      "id": "service",
+      "name": "Staff-only area",
+      "kind": "restricted",
+      "visitors": 2,
+      "max_occupancy": 1,
+      "avg_occupancy": 0.08,
+      "avg_dwell_s": 2.0,
+      "congestion_timeline": null
+    }
+  ],
+  "speed": {
+    "avg_kmh_by_class": {
+      "person": 5.0,
+      "car": 8.2,
+      "bicycle": 6.2
+    },
+    "limit_kmh": 10.0
+  },
+  "events_by_type": {
+    "line_crossing": 3,
+    "wrong_way": 2,
+    "overspeed": 2,
+    "zone_intrusion": 2
+  },
+  "latency": {
+    "decode": {
+      "mean_ms": 0.9,
+      "p50_ms": 0.9,
+      "p95_ms": 1.24,
+      "n": 648
+    },
+    "detect": {
+      "mean_ms": 171.03,
+      "p50_ms": 165.57,
+      "p95_ms": 189.59,
+      "n": 324
+    },
+    "track": {
+      "mean_ms": 0.16,
+      "p50_ms": 0.1,
+      "p95_ms": 0.37,
+      "n": 324
+    },
+    "analytics": {
+      "mean_ms": 0.1,
+      "p50_ms": 0.02,
+      "p95_ms": 0.17,
+      "n": 324
+    },
+    "render": {
+      "mean_ms": 2.76,
+      "p50_ms": 2.68,
+      "p95_ms": 3.42,
+      "n": 647
+    }
+  },
+  "outputs": {
+    "video": "annotated.mp4",
+    "events_jsonl": "events.jsonl",
+    "events_db": "events.db",
+    "summary": "summary.json",
+    "report": "report.html"
+  }
+}

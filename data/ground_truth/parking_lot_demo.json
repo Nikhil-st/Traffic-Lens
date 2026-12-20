@@ -1,0 +1,18 @@
+{
+  "video": "samples/person-bicycle-car-detection.mp4",
+  "config": "configs/parking_lot_demo.yaml",
+  "annotated_by": "manual review: every 8th frame, every 4th frame around each crossing",
+  "lines": {
+    "gate": {
+      "entering": {
+        "person": 1,
+        "car": 2
+      },
+      "leaving": {}
+    }
+  },
+  "events": {
+    "wrong_way": 2,
+    "zone_intrusion": 2
+  }
+}

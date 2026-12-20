@@ -1,0 +1,28 @@
+# General-purpose config for any road clip: one counting line across the frame and a congestion zone.
+# Used by the public demo page for uploaded videos.
+camera:
+  id: general
+  name: "Uploaded clip - general counting"
+  frame_stride: 2
+
+model:
+  path: models/yolo11n.onnx
+  conf: 0.35
+  classes: [person, bicycle, car, motorcycle, bus, truck]
+
+lines:
+  - id: center
+    name: Counting line
+    points: [[0.02, 0.6], [0.98, 0.6]]
+    in_label: up
+    out_label: down
+
+zones:
+  - id: scene
+    name: Whole scene
+    kind: monitor
+    polygon: [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+    capacity: 20
+
+output:
+  dir: runs

@@ -1,0 +1,53 @@
+# Demo camera: overhead view of a parking lot (sample video: samples/person-bicycle-car-detection.mp4)
+# All coordinates are normalised (0..1). Use `trafficlens grid --source <video>` to read them off a frame.
+camera:
+  id: lot-cam-01
+  name: "Parking Lot - Gate Camera"
+  source: samples/person-bicycle-car-detection.mp4
+  frame_stride: 2            # detect every 2nd frame: real time on a 2-core CPU, same counts (docs/evaluation.md)
+
+model:
+  path: models/yolo11s.onnx  # yolo11n is 2.4x faster but misses a car seen from above (see evaluation)
+  conf: 0.35
+  classes: [person, bicycle, car, motorcycle, bus, truck]
+
+tracker:
+  track_buffer_s: 1.5
+  min_hits: 3
+
+lines:
+  - id: gate
+    name: Gate line
+    points: [[0.02, 0.62], [0.98, 0.62]]   # A (left) -> B (right): moving up the frame = "entering"
+    in_label: entering
+    out_label: leaving
+
+zones:
+  - id: bays
+    name: Parking bays
+    kind: monitor
+    polygon: [[0.27, 0.09], [1.0, 0.10], [1.0, 0.28], [0.93, 0.40], [0.41, 0.39], [0.27, 0.25]]
+    capacity: 3
+  - id: exit-lane
+    name: One-way exit lane
+    kind: monitor
+    polygon: [[0.0, 0.45], [0.45, 0.45], [0.45, 1.0], [0.0, 1.0]]
+    allowed_direction: [0, 1]               # traffic must move down the frame (out of the lot)
+  - id: service
+    name: Staff-only area
+    kind: restricted
+    polygon: [[0.0, 0.0], [0.26, 0.0], [0.26, 0.40], [0.0, 0.40]]
+
+speed:
+  enabled: true
+  # Approximate ground-plane calibration from a 2.7 m bay width and a 4.5 m car length.
+  image_points: [[0.1, 0.2], [0.5, 0.2], [0.5, 0.8], [0.1, 0.8]]
+  world_points_m: [[0, 0], [6.7, 0], [6.7, 7.2], [0, 7.2]]
+  limit_kmh: 10
+  window_s: 1.0
+
+events:
+  wrong_way_min_s: 1.0
+
+output:
+  dir: runs

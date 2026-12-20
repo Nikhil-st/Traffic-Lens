@@ -1,0 +1,21 @@
+# Top-down drone-style view (sample video: samples/car-detection.mp4).
+# Used in the domain-shift experiment in the README: a COCO-trained model mislabels cars seen
+# straight from above, which is why production cameras need a model fine-tuned on their own footage.
+camera:
+  id: overhead-01
+  name: "Overhead Road Camera"
+  source: samples/car-detection.mp4
+
+model:
+  path: models/yolo11n.onnx
+  conf: 0.35
+
+lines:
+  - id: midline
+    name: Mid line
+    points: [[0.0, 0.5], [1.0, 0.5]]
+    in_label: northbound
+    out_label: southbound
+
+output:
+  dir: runs

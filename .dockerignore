@@ -1,0 +1,11 @@
+.git
+.github
+**/__pycache__
+.pytest_cache
+.ruff_cache
+runs
+data/jobs
+samples
+tests
+docs
+*.pt

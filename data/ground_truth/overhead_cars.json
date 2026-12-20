@@ -1,0 +1,9 @@
+{
+  "video": "samples/car-detection.mp4",
+  "config": "configs/overhead_cars.yaml",
+  "annotated_by": "manual review of every 8th frame",
+  "lines": {
+    "midline": {"northbound": {"car": 2}, "southbound": {"car": 2}}
+  },
+  "car_visible_frames": [[58, 106], [186, 238], [314, 347]]
+}
