@@ -52,6 +52,8 @@ h2{font-size:clamp(26px,3vw,34px);margin:0 0 8px;letter-spacing:-.02em}
 label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
 input[type=file],select{font:inherit;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;min-height:48px;width:100%}
 .note{color:var(--mut);font-size:14px;margin:12px 0 0}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--acc-d);text-decoration:underline;cursor:pointer}
+.linkbtn:disabled{opacity:.5;cursor:progress}
 .bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:18px 0 6px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#38bdf8);transition:width .4s}
 #status{font-weight:600}#status.err{color:var(--crit)}#status.ok{color:var(--ok)}
@@ -137,6 +139,7 @@ footer{background:#0b1220;color:#94a3b8;padding:28px 0;font-size:14px}footer a{c
         </select></label>
         <button class="btn" type="submit" id="go">Analyse video</button>
       </div>
+      <p class="note">No video handy? <button type="button" class="linkbtn" id="sample">Run the analysis live on the demo clip</button> (processed on the server now, with the demo camera rules).</p>
       <p class="note" id="limits">This free demo server analyses the first part of each clip on a small CPU, so expect a few minutes. Uploaded videos are deleted after processing.</p>
       <div id="progress" hidden>
         <div class="bar"><i id="bar"></i></div>
@@ -233,8 +236,20 @@ curl "https://<span class="host2">this-site</span>/v1/jobs/&lt;id&gt;/events?sev
     } catch (e) { fail(e.message); }
   });
 
+  $("sample").addEventListener("click", async () => {
+    $("go").disabled = true; $("sample").disabled = true; $("result").hidden = true; $("progress").hidden = false;
+    $("bar").style.width = "2%"; setStatus("Starting the analysis on the server…");
+    const data = new FormData(); data.append("config", "parking_lot_demo");
+    try {
+      const res = await fetch("/v1/jobs/sample", { method: "POST", body: data });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.detail || `Could not start (HTTP ${res.status})`);
+      poll(body.id);
+    } catch (e) { fail(e.message); }
+  });
+
   function setStatus(text, cls) { const s = $("status"); s.textContent = text; s.className = cls || ""; }
-  function fail(msg) { setStatus(msg, "err"); $("go").disabled = false; }
+  function fail(msg) { setStatus(msg, "err"); $("go").disabled = false; $("sample").disabled = false; }
 
   async function poll(id) {
     try {
@@ -262,7 +277,7 @@ curl "https://<span class="host2">this-site</span>/v1/jobs/&lt;id&gt;/events?sev
     $("r-events").innerHTML = Object.entries(s.events_by_type).map(([k, v]) => `<span>${esc(k.replace(/_/g, " "))} <b>${v}</b></span>`).join("") || "<span>No events</span>";
     $("r-video").src = job.links.video;
     $("r-report").href = job.links.report;
-    $("result").hidden = false; $("go").disabled = false;
+    $("result").hidden = false; $("go").disabled = false; $("sample").disabled = false;
   }
 })();
 </script>

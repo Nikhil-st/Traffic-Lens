@@ -303,3 +303,19 @@ def test_unreadable_upload_fails_cleanly(api_client):
             break
         time.sleep(0.1)
     assert job["status"] == "failed" and "not a readable video" in job["error"]
+
+
+def test_sample_job_runs_without_upload(api_client, monkeypatch):
+    from trafficlens import api
+
+    client, tmp = api_client
+    monkeypatch.setattr(api, "SAMPLE_VIDEO", write_video(tmp / "sample.mp4", 30))
+    r = client.post("/v1/jobs/sample", data={"config": "test"})
+    assert r.status_code == 202
+    for _ in range(100):
+        job = client.get(f"/v1/jobs/{r.json()['id']}").json()
+        if job["status"] in ("done", "failed"):
+            break
+        time.sleep(0.1)
+    assert job["status"] == "done" and job["summary"]["lines"][0]["total"] == 1
+    assert client.post("/v1/jobs/sample", data={"config": "nope"}).status_code == 400

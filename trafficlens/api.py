@@ -44,6 +44,7 @@ DETECT_FPS = float(os.environ.get("TRAFFICLENS_DETECT_FPS", "0"))
 JOBS_PER_HOUR = int(os.environ.get("TRAFFICLENS_JOBS_PER_HOUR", "0"))
 KEEP_JOBS = int(os.environ.get("TRAFFICLENS_KEEP_JOBS", "50"))
 DEMO_DIR = Path(os.environ.get("TRAFFICLENS_DEMO_DIR", "demo"))
+SAMPLE_VIDEO = Path(os.environ.get("TRAFFICLENS_SAMPLE_VIDEO", "samples/person-bicycle-car-detection.mp4"))
 WEB_DIR = Path(__file__).parent / "web"
 VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".m4v"}
 SAFE_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
@@ -249,6 +250,25 @@ async def create_job(request: Request, config: str = Form(...), video: UploadFil
                 shutil.rmtree(job_dir, ignore_errors=True)
                 raise HTTPException(413, f"file larger than {MAX_UPLOAD // 1024 // 1024} MB")
             fh.write(chunk)
+    job = Job(job_id, config, dest, job_dir / "result")
+    manager.submit(job)
+    return _public(job)
+
+
+@app.post("/v1/jobs/sample", status_code=202, dependencies=[Depends(require_key)])
+def create_sample_job(request: Request, config: str = Form("parking_lot_demo")) -> dict:
+    """Analyse the bundled sample clip on the server: lets visitors see live processing without a file."""
+    if not SAFE_NAME.match(config) or not (CONFIG_DIR / f"{config}.yaml").exists():
+        raise HTTPException(400, f"unknown config '{config}'")
+    if not SAMPLE_VIDEO.exists():
+        raise HTTPException(404, "no sample video on this server")
+    if not manager.allow(_client_ip(request)):
+        raise HTTPException(429, f"limit of {JOBS_PER_HOUR} runs per hour reached, please try later")
+    job_id = uuid.uuid4().hex[:12]
+    job_dir = DATA_DIR / job_id
+    job_dir.mkdir(parents=True)
+    dest = job_dir / f"input{SAMPLE_VIDEO.suffix}"
+    shutil.copyfile(SAMPLE_VIDEO, dest)
     job = Job(job_id, config, dest, job_dir / "result")
     manager.submit(job)
     return _public(job)

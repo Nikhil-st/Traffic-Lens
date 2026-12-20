@@ -5,7 +5,7 @@
 .ruff_cache
 runs
 data/jobs
-samples
+samples/car-detection.mp4
 tests
 docs
 *.pt

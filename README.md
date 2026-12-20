@@ -6,6 +6,8 @@ ID, and applies rules you draw on the camera view: counting lines, no-parking zo
 one-way lanes and speed limits. Events go to a JSON log, an SQLite database and, optionally, a command-centre
 webhook. Each run also produces an annotated video and a one-file HTML report.
 
+**Live demo:** https://trafficlens-i0b3.onrender.com (upload a clip, or run the analysis on the demo clip; the free server sleeps when idle, so the first load takes about a minute)
+
 ![Demo: a car enters the lot through the one-way exit lane and triggers wrong-way and overspeed alerts](docs/images/demo.gif)
 
 | | |

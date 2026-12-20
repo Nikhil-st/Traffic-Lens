@@ -15,10 +15,12 @@ RUN pip install ".[api]"
 COPY configs ./configs
 COPY models ./models
 COPY demo ./demo
+COPY samples/person-bicycle-car-detection.mp4 ./samples/
 RUN useradd --create-home --uid 10001 app && mkdir -p /app/data && chown -R app /app/data
 USER app
 
-ENV TRAFFICLENS_CONFIG_DIR=/app/configs TRAFFICLENS_DATA_DIR=/app/data/jobs TRAFFICLENS_DEMO_DIR=/app/demo
+ENV TRAFFICLENS_CONFIG_DIR=/app/configs TRAFFICLENS_DATA_DIR=/app/data/jobs TRAFFICLENS_DEMO_DIR=/app/demo \
+    TRAFFICLENS_SAMPLE_VIDEO=/app/samples/person-bicycle-car-detection.mp4
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
 # PORT is set by most PaaS hosts (Render, Railway, Cloud Run); 8000 otherwise
