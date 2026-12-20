@@ -8,6 +8,7 @@ are implemented here so the numbers are reproducible and auditable.
 from __future__ import annotations
 
 import ast
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -121,8 +122,11 @@ class OnnxYoloDetector:
             )
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        # small containers report the host's cores; TRAFFICLENS_ORT_THREADS caps threads to the real CPU share
+        threads = threads or int(os.environ.get("TRAFFICLENS_ORT_THREADS", "0"))
         if threads:
             opts.intra_op_num_threads = threads
+            opts.inter_op_num_threads = 1
         available = set(ort.get_available_providers())
         chosen = [p for p in (providers or ["CPUExecutionProvider"]) if p in available] or [
             "CPUExecutionProvider"
